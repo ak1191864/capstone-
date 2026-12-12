@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!--
+  CSC 227 Capstone: Which Character Are You?
+  Author: Alliana Kelley
+
+  Requirements:
+    Data structure  - books: array of objects (see "state" section of the script)
+    DOM changes     - render() builds the book cards; event handlers in "actions"
+    Reset           - "Start over" button, resetAll()
+
+  Help and credits:
+    - Star-rating CSS adapted from <URL>
+    - Used Passed HTML final as guidence on my structure
+    - YouTube Tutorial: <https://youtu.be/PBcqGxrr9g8?si=Rj2vQFsBUz7LWW87>
+    - Used an AI assistant to explain Array.prototype.sort comparators; code written by me and debugged by Claude.ai (showed me my speling errors and inconsistencies)
+    - Used class notes
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which Character Are You?</title>
+  <style>
+.hidden {display: none;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Which TV Character Are You?</h1>
+  </header>
+<div class= "quiz-container"> 
+  <div id="quiz-box">
+    <h2 id="questions-text">How Would You Approach A Challenege?</h2>
+    <div id="answers" class="btn-grid"></div>
+  </div>
+  <div id="results" class="hidden">
+    <h2 id="result-title">You Got:</h2>
+    <img id="result-image" src=" " alt=" ">
+    <p id="result-text"></p>
+    <button id="restart-btn">Start Over</button>
+    </div>
+</div>
+  <script>
+    const questions = [
+    {
+        text: "How Would You Approach Challenge?",
+        answers: [
+          { text: "I dive in head first", character: "The Brave"},
+          { text: "I think it through", character: "The Brains"},
+          { text: "I ignore it until I can't anymore", character: "The Comedy Relief"}
+        ]
+    },
+    { 
+      text: "How Would You Describe Your Work Ethic?",
+      answers: [
+        { text: "Work? Whats That?", character: "The Comedy Relief"},
+        { text: "I Don't Know Anything else But Work.", character: "The Brave"},
+        { text: "Well, I Want A Good Future.", character: "The Brains"}
+      ]
+    },
+    {
+      text: "Are You More Creative or Practical?",
+      answers: [
+        { text: "Creative Obviously! It's More Fun.", character: "The Comedy Relief"},
+        { text: "A Mixture of Both Depending On What The Situation Calls For.", character: "The Brave"},
+        { text: "Practical. You Make Better Decisions That Way.", character: "The Brains"}
+      ]
+    },
+    {
+      text: "If you could have any superpower, what would it be?",
+      answers: [
+        { text: "The Power of Persuasion", character: "The Comedy Relief"},
+        { text: "The Power of Healing", character: "The Brave"},
+        { text: "The Power of Mind Reading", character: "The Brains"}
+      ]
+    },
+    {
+      text: "What is your friendship style?",
+      answers: [
+        { text: "A Big Friend Group is Where its At!", character: "The Comedy Relief"},
+        { text: "I have one good friend.", character: "The Brave"},
+        { text: "I have my small group.", character: "The Brains"}
+      ]
+    },
+{
+  text: "Which Genre Would You Like To Live In The Most?",
+      answers: [
+        { text: "Mystery", character: "The Comedy Relief"},
+        { text: "Cozy Romance.", character: "The Brave"},
+        { text: "Fantasy", character: "The Brains"}
+      ]
+}
+  ];
+  const characters = {
+    "The Brave": { name: "Dean Winchester (Supernatural)", description: "Brave, Loyal, Willing to do anything for the people he cares about.", image: "imagesforcap/The Brave- Dean Winchester.jpg"},
+    "The Comedy Relief": {name: "Ava Coleman (Abbott Elementary)", description: "Funny, Smart, Sometimes people don't believe in you, but you always prove them wrong.", image: "imagesforcap/Comedy Relief- Ava.jpg"},
+    "The Brains": { name: "Spencer Hastings (Pretty Little Liars)", description: "Smart, Competitive, Sometimes you can be a bit blunt.", image: "imagesforcap/The Brains- Spencer Hastings.jpg"}
+  };
+  let currentQuestion = 0;
+  let scores = {"The Brave": 0, "The Brains": 0, "The Comedy Relief": 0};
+  function revealQuestion() {
+    const question = questions[currentQuestion];
+    document.getElementById("questions-text").textContent = question.text;
+    const answersDiv = document.getElementById("answers");
+    answersDiv.textContent = "";
+    for (let i = 0; i < question.answers.length; i++) {
+      const answer = question.answers[i];
+      const button = document.createElement("button");
+      button.textContent = answer.text;
+      button.classList.add("btn");
+      button.addEventListener("click", function () {
+        chooseAnswer(answer.character);
+      });
+      answersDiv.appendChild(button);
+    }
+  }
+  function revealResults() {
+    const tv = gettv();
+    const character = characters[tv];
+    document.getElementById("result-title").textContent = "You got: " + character.name + "!";
+    document.getElementById("result-text").textContent = character.description;
+    document.getElementById("result-image").src = character.image;
+    document.getElementById("result-image").alt = character.name;
+  }
+  function render() {
+    const quizBox = document.getElementById("quiz-box");
+    const results = document.getElementById("results");
+    if (currentQuestion < questions.length) {
+      quizBox.classList.remove("hidden");
+      results.classList.add("hidden");
+      revealQuestion();
+    } else {
+      quizBox.classList.add("hidden");
+      results.classList.remove("hidden");
+      revealResults();
+    }
+  }
+  function gettv() {
+    let tv = " ";
+    let highest = 0;
+    for (const name in scores) {
+    if (scores[name] > highest) {
+      highest = scores[name];
+      tv = name;
+    }
+  }
+  return tv;
+}
+function chooseAnswer(character) {
+  scores[character] = scores[character] + 1;
+  currentQuestion = currentQuestion + 1;
+  render();
+}
+function resetAll() {
+  currentQuestion = 0;
+  scores = { "The Brave": 0, "The Brains": 0, "The Comedy Relief": 0 };
+  render();
+}
+document.getElementById("restart-btn").addEventListener("click", resetAll);
+render();
+</script>
+</body>
+</html>
